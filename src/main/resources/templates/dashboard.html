@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Library Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-bg: #6c5ce7;
+            --sidebar-hover: #5a4bd8;
+            --main-bg: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--main-bg);
+            margin: 0;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: #fff;
+            padding: 20px 15px;
+            position: fixed;
+            width: 240px;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            padding: 10px 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            color: rgba(255,255,255,0.8);
+            padding: 12px 15px;
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 10px;
+            margin-bottom: 5px;
+            transition: all 0.2s;
+        }
+
+        .sidebar a i {
+            font-size: 1.2rem;
+            margin-right: 15px;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            background: var(--sidebar-hover);
+            color: #fff;
+        }
+
+        /* Main Content Area */
+        .main {
+            margin-left: 240px;
+            padding: 40px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: #fff;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Dashboard Cards */
+        .stat-card {
+            border: none;
+            border-radius: 15px;
+            padding: 25px;
+            background-color: #fff;
+            transition: transform 0.3s, box-shadow 0.3s;
+            height: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .icon-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin: 0 auto 20px;
+        }
+
+        .bg-light-blue { background: #e3f2fd; color: #0d6efd; }
+        .bg-light-green { background: #e8f5e9; color: #198754; }
+        .bg-light-yellow { background: #fff3e0; color: #ff9800; }
+
+        @media (max-width: 992px) {
+            .sidebar { width: 80px; text-align: center; }
+            .sidebar span, .sidebar-header { display: none; }
+            .main { margin-left: 80px; }
+            .sidebar a i { margin-right: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-header">
+        <i class="bi bi-book-half"></i> <span>Library OS</span>
+    </div>
+    <nav>
+        <a th:href="@{/dashboard}" class="active"><i class="bi bi-speedometer2"></i> <span>Dashboard</span></a>
+        <a th:href="@{/books}"><i class="bi bi-journal-text"></i> <span>Books</span></a>
+        <a th:href="@{/members}"><i class="bi bi-people"></i> <span>Members</span></a>
+        <a th:href="@{/loans}"><i class="bi bi-arrow-left-right"></i> <span>Loans</span></a>
+
+        <div style="margin-top: 50px; padding: 0 15px;">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn btn-link text-white-50 text-decoration-none p-0 d-flex align-items-center">
+                    <i class="bi bi-box-arrow-left me-3" style="font-size: 1.2rem;"></i>
+                    <span>Logout</span>
+                </button>
+            </form>
+        </div>
+    </nav>
+</div>
+<div class="main">
+    <div class="topbar">
+        <div>
+            <span class="text-muted">Hello,</span>
+            <strong th:text="${username}">Admin</strong>
+        </div>
+        <div class="badge bg-primary rounded-pill p-2 px-3">
+            <i class="bi bi-shield-lock me-1"></i> <span th:text="${role}">Librarian</span>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="stat-card text-center shadow-sm">
+                <div class="icon-box bg-light-blue"><i class="bi bi-journal-bookmark"></i></div>
+                <h2 class="fw-bold" th:text="${totalBooks}">0</h2>
+                <h5>Catalog</h5>
+                <a th:href="@{/books}" class="btn btn-outline-primary w-100 rounded-pill mt-2">Manage Books</a>
+            </div>
+        </div>
+
+        <div class="col-md-4" sec:authorize="hasAnyRole('ADMIN', 'LIBRARIAN')">
+            <div class="stat-card text-center shadow-sm">
+                <div class="icon-box bg-light-green"><i class="bi bi-person-check"></i></div>
+                <h2 class="fw-bold" th:text="${totalMembers}">0</h2>
+                <h5>Members</h5>
+                <a th:href="@{/members}" class="btn btn-outline-success w-100 rounded-pill mt-2">Manage Members</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card text-center shadow-sm">
+                <div class="icon-box bg-light-yellow"><i class="bi bi-clock-history"></i></div>
+                <h2 class="fw-bold" th:text="${activeLoans}">0</h2>
+                <h5>Circulation</h5>
+                <a th:href="@{/loans}" class="btn btn-outline-warning w-100 rounded-pill mt-2">View Loans</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mt-5 rounded-4">
+        <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-lightning-charge me-2 text-primary"></i>Recent Activity</h5>
+            <a th:href="@{/loans/history}" class="btn btn-sm btn-link text-primary text-decoration-none fw-bold">
+                View Full History <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light small text-uppercase">
+                    <tr>
+                        <th class="ps-4">Book</th>
+                        <th>Member</th>
+                        <th>Date Issued</th>
+                        <th class="text-end pe-4">Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="loan : ${recentLoans}">
+                        <td class="ps-4 py-3">
+                            <div class="fw-bold text-dark" th:text="${loan.book.title}">Book Title</div>
+                        </td>
+                        <td th:text="${loan.member.name}">Member Name</td>
+                        <td th:text="${loan.loanDate}">2026-02-06</td>
+                        <td class="text-end pe-4">
+                            <span th:if="${loan.returned}" class="badge bg-success-subtle text-success border border-success px-3 rounded-pill">Returned</span>
+                            <span th:if="${!loan.returned}" class="badge bg-warning-subtle text-warning-emphasis border border-warning px-3 rounded-pill">Active</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(recentLoans)}">
+                        <td colspan="4" class="text-center py-4 text-muted italic">No recent activity to show.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

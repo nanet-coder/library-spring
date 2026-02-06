@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml" th:replace="~{layout :: html}">
+<body>
+<div th:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Circulation Desk</h2>
+        <a sec:authorize="hasRole('LIBRARIAN')" th:href="@{/loans/new}" class="btn btn-success rounded-pill">
+            <i class="bi bi-plus-lg"></i> Issue New Loan
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Book</th>
+                    <th>Member</th>
+                    <th>Status</th>
+                    <th class="text-end pe-4">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="loan : ${loans}">
+                    <td class="ps-4" th:text="${loan.book.title}">Book Title</td>
+                    <td th:text="${loan.member.name}">Member Name</td>
+                    <td>
+                        <span th:if="${loan.returned}" class="badge bg-success text-white rounded-pill">Returned</span>
+                        <span th:if="${!loan.returned}" class="badge bg-warning text-dark rounded-pill">Active</span>
+                    </td>
+                    <td class="text-end pe-4">
+                        <span sec:authorize="hasRole('LIBRARIAN')">
+                            <form th:if="${!loan.returned}" th:action="@{/loans/return/{id}(id=${loan.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-success rounded-pill px-3">Return</button>
+                            </form>
+                        </span>
+
+                        <span sec:authorize="hasRole('USER')" class="text-muted small">Read Only</span>
+
+                        <div th:if="${loan.returned}" class="small text-muted">
+                            <span th:text="${loan.returnDate}">2026-02-06</span>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

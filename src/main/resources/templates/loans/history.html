@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: html}">
+<head th:replace="~{layout :: head}">
+    <title>Global Archive</title>
+</head>
+<body>
+<div th:fragment="content">
+
+    <div class="mb-4">
+        <div th:if="${isGlobal}" class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="fw-bold text-dark">
+                    <i class="bi bi-archive-fill text-primary me-2"></i>Global Archive
+                </h2>
+                <p class="text-muted mb-0">Complete historical record of all library transactions.</p>
+            </div>
+            <a th:href="@{/dashboard}" class="btn btn-outline-primary rounded-pill px-4">
+                <i class="bi bi-speedometer2 me-1"></i> Dashboard
+            </a>
+        </div>
+
+        <div th:if="${!isGlobal}" class="card border-0 shadow-sm bg-primary text-white rounded-4 p-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0 fw-bold" th:text="${member.name}">Member Name</h2>
+                    <p class="mb-0 opacity-75" th:text="${member.email}">email@example.com</p>
+                </div>
+                <i class="bi bi-person-badge fs-1 opacity-25"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr class="small text-uppercase fw-bold text-muted">
+                        <th class="ps-4 py-3">Book</th>
+                        <th th:if="${isGlobal}">Borrower</th>
+                        <th>Loan Date</th>
+                        <th>Due Date</th>
+                        <th>Return Date</th>
+                        <th class="text-end pe-4">Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="loan : ${history}">
+                        <td class="ps-4">
+                            <div class="fw-bold text-dark" th:text="${loan.book.title}">Book Title</div>
+                            <div class="small text-muted" th:text="${loan.book.author}">Author</div>
+                        </td>
+
+                        <td th:if="${isGlobal}">
+                            <span class="badge bg-light text-dark border fw-normal" th:text="${loan.member.name}">Member</span>
+                        </td>
+
+                        <td th:text="${loan.loanDate}">2026-02-06</td>
+                        <td th:text="${loan.dueDate}"
+                            th:classappend="${!loan.returned && loan.dueDate.isBefore(today)} ? 'text-danger fw-bold'">
+                            2026-02-20
+                        </td>
+                        <td th:text="${loan.returnDate != null ? loan.returnDate : '--'}">--</td>
+
+                        <td class="text-end pe-4">
+                                <span th:if="${loan.returned}"
+                                      class="badge bg-success-subtle text-success rounded-pill px-3 border border-success">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Returned
+                                </span>
+
+                            <span th:if="${!loan.returned && loan.dueDate.isBefore(today)}"
+                                  class="badge bg-danger rounded-pill px-3 shadow-sm">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i> OVERDUE
+                                </span>
+
+                            <span th:if="${!loan.returned && !loan.dueDate.isBefore(today)}"
+                                  class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 border border-warning">
+                                    <i class="bi bi-clock-fill me-1"></i> Active
+                                </span>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(history)}">
+                        <td th:colspan="${isGlobal ? 6 : 5}" class="text-center py-5">
+                            <p class="text-muted mb-0 italic">No historical records found.</p>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

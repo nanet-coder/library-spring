@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: html}">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div th:fragment="content">
+    <div class="card border-0 shadow-sm p-4">
+        <h2 class="mb-4">Checkout Book</h2>
+
+        <form th:action="@{/loans/save}" th:object="${loan}" method="post">
+            <input type="hidden" th:field="*{id}">
+
+            <!-- Book Selection -->
+            <div class="mb-3">
+                <label class="form-label fw-bold">Select Book</label>
+                <select th:field="*{book}" class="form-select" required>
+                    <option value="" selected disabled>Type to search title or author...</option>
+                    <option th:each="b : ${books}"
+                            th:value="${b.id}"
+                            th:text="${b.title + ' — ' + b.author}"></option>
+                </select>
+                <div class="form-text">Only showing items currently in stock.</div>
+            </div>
+
+            <!-- Member Selection -->
+            <div class="mb-3">
+                <label class="form-label fw-bold">Member</label>
+                <select th:field="*{member}" class="form-select" required>
+                    <option value="" selected disabled>Search by name or email...</option>
+                    <option th:each="m : ${members}"
+                            th:value="${m.id}"
+                            th:text="${m.name + ' (' + m.email + ')'}"></option>
+                </select>
+            </div>
+
+            <!-- Loan Info -->
+            <div class="mb-3 p-3 bg-light rounded border">
+                <p class="mb-1 small text-muted">Standard Loan Period</p>
+                <p class="mb-0 fw-bold">Due in 14 Days</p>
+            </div>
+
+            <!-- Buttons -->
+            <div class="mt-4">
+                <button type="submit" class="btn btn-success px-4 rounded-pill me-2">Confirm & Process Loan</button>
+                <a th:href="@{/loans}" class="btn btn-link text-muted">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>
